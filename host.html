@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Race Mode · Liz's Letter Ladder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="race.css">
+<style>
+.app{min-height:100vh;display:flex;flex-direction:column;max-width:1600px;margin:0 auto;padding:clamp(14px,2vw,28px) max(2.5vw,14px)}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.hdr-r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hdr-r a{color:var(--mute);font-weight:600;font-size:15px;padding:10px 6px}
+main{flex:1;display:grid;grid-template-columns:340px minmax(0,1fr);gap:clamp(16px,2.4vw,36px);margin-top:clamp(14px,2vw,24px);align-items:start}
+.side{display:grid;gap:16px}
+.join{text-align:center}
+.join h2,.card h2{font:700 18px/1.2 "Libre Franklin",sans-serif;margin:0 0 10px}
+.qr{width:100%;max-width:230px;margin:0 auto;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#fff}
+.qr svg{width:100%;height:100%;display:block}
+.code{font:800 40px/1 "Libre Franklin",sans-serif;letter-spacing:.12em;margin:12px 0 4px}
+.url{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.ctl{display:grid;gap:10px}
+.rec{width:100%;border-collapse:collapse;font-size:15px}
+.rec th{font-size:12px;color:var(--mute);font-weight:600;text-align:right;padding:0 0 6px 8px}
+.rec th:first-child,.rec td:first-child{text-align:left;padding-left:0}
+.rec td{border-top:1px solid var(--line);padding:7px 0 7px 8px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rec td:first-child{font-weight:700;max-width:8em;overflow:hidden;text-overflow:ellipsis}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;padding:8px 0;min-height:40px;font-size:13px}
+.winbar{flex-basis:100%;background:var(--gold);border-radius:14px;padding:12px 18px;font:800 clamp(20px,2vw,28px)/1.2 "Libre Franklin",sans-serif;color:#2b1d00}
+.pbox.gave{border-color:#f2c3c8;background:#fdf5f6}
+.stage{display:flex;flex-direction:column;gap:18px}
+.banner{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:space-between}
+.banner h2{font:800 clamp(26px,2.8vw,42px)/1.1 "Libre Franklin",sans-serif;margin:0;letter-spacing:-.01em}
+.words{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mini{display:flex;gap:6px}
+.mini span{width:clamp(38px,3.4vw,54px);height:clamp(38px,3.4vw,54px);display:grid;place-items:center;border-radius:8px;background:var(--gold);border:2px solid var(--gold2);font:800 clamp(20px,2vw,30px)/1 "Libre Franklin",sans-serif;text-transform:uppercase;color:#2b1d00}
+.arrow{font-size:28px;color:var(--mute);font-weight:700}
+.clock{font:800 clamp(34px,3.6vw,56px)/1 "Libre Franklin",sans-serif;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.pbox{background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:12px;transition:border-color .3s}
+.pbox.done{border-color:var(--green);background:#f3fbf5}
+.pbox.off{opacity:.5}
+.pbox .top{display:flex;align-items:center;gap:10px}
+.pbox .nm{font:800 clamp(22px,2vw,30px)/1.1 "Libre Franklin",sans-serif;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 18px/1 "Libre Franklin",sans-serif;background:var(--soft);flex:none}
+.rank.r1{background:var(--gold);color:#2b1d00}.rank.r2{background:#dfe3ea}.rank.r3{background:#f1d2b4}
+.segs{display:flex;gap:6px;height:22px}
+.segs i{flex:1;border-radius:6px;background:var(--soft)}
+.segs i.on{background:var(--green)}
+.pbox .big{font:800 clamp(30px,3vw,46px)/1 "Libre Franklin",sans-serif;font-variant-numeric:tabular-nums}
+.pbox .big small{font-size:.42em;font-weight:600;color:var(--mute);margin-left:6px}
+.pbox .st{display:flex;justify-content:space-between;color:var(--mute);font-weight:600;font-size:16px;gap:8px;flex-wrap:wrap}
+.pbox .st b{color:var(--ink);font-variant-numeric:tabular-nums}
+.empty{border:2px dashed var(--line);border-radius:18px;padding:40px 20px;text-align:center;color:var(--mute);font-size:19px}
+.over{position:fixed;inset:0;background:rgba(255,255,255,.94);display:none;place-items:center;z-index:20;text-align:center}
+.over.on{display:grid}
+.over p{font:700 clamp(22px,2.4vw,34px)/1.2 "Libre Franklin",sans-serif;margin:0 0 10px;color:var(--mute)}
+.answer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--mute);font-weight:600}
+.answer b{color:var(--ink);text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.side{order:2}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="11" fill="#121417"/><rect x="11" y="8" width="3" height="30" rx="1.5" fill="#ffc53d"/><rect x="32" y="8" width="3" height="30" rx="1.5" fill="#ffc53d"/><rect x="11" y="14" width="24" height="3" rx="1.5" fill="#ffc53d"/><rect x="11" y="29" width="24" height="3" rx="1.5" fill="#ffc53d"/><rect x="16" y="18" width="14" height="10" rx="2.5" fill="#fff"/><text x="23" y="26.3" text-anchor="middle" font-family="Libre Franklin,Arial,sans-serif" font-weight="800" font-size="8.5" fill="#121417">LIZ</text></svg>
+    <div><h1>Liz's Letter <i>Ladder</i></h1><p class="sub">Race mode</p></div>
+  </div>
+  <div class="hdr-r">
+    <span class="chip" id="conn">Connecting…</span>
+    <a href="index.html">Solo game</a>
+    <button class="btn" id="fsBtn">Full screen</button>
+  </div>
+</header>
+
+<main>
+  <div class="side">
+    <div class="card join">
+      <h2>Scan to join</h2>
+      <div class="qr" id="qr" aria-label="QR code to join the race"></div>
+      <div class="code" id="code"></div>
+      <div class="url" id="url"></div>
+    </div>
+    <div class="card ctl">
+      <h2>Next race</h2>
+      <div class="seg" id="seg">
+        <button data-l="easy">Easy<small>3 letters</small></button>
+        <button data-l="medium">Medium<small>4 letters</small></button>
+        <button data-l="hard">Hard<small>5 letters</small></button>
+      </div>
+      <button class="btn main" id="startBtn">Start race</button>
+      <button class="btn" id="endBtn" hidden>End race now</button>
+    </div>
+    <div class="card">
+      <h2>Player records</h2>
+      <table class="rec" id="rec"></table>
+      <button class="link" id="resetRec">Reset records</button>
+    </div>
+  </div>
+
+  <section class="stage">
+    <div class="banner" id="banner"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+</div>
+
+<div class="over" id="countOver" aria-live="assertive"><div><p id="countWords"></p><div class="count" id="countNum">5</div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="words.js"></script>
+<script src="net.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let code;try{code=sessionStorage.getItem("lizLadder.room")}catch(e){}
+if(!code){const A="ABCDEFGHJKLMNPQRSTUVWXYZ";code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join("");try{sessionStorage.setItem("lizLadder.room",code)}catch(e){}}
+const joinUrl=new URL("play.html?r="+code,location.href).href;
+const LV={easy:"Easy",medium:"Medium",hard:"Hard"};
+const H={phase:"lobby",round:0,level:LS("lizLadder.raceLevel")||"medium",puzzle:null,goAt:0,players:new Map(),results:null,used:[],winner:null,rec:LS("lizLadder.records")||{}};
+const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const keyOf=n=>String(n).trim().toLowerCase();
+const recOf=n=>H.rec[keyOf(n)]||(H.rec[keyOf(n)]={name:n,races:0,wins:0,solves:0,gaveUp:0,best:0});
+
+$("code").textContent=code;$("url").textContent=joinUrl.replace(/^https?:\/\//,"");
+try{const q=qrcode(0,"M");q.addData(joinUrl);q.make();$("qr").innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){$("qr").textContent="QR unavailable. Use the link below."}
+
+const cleanName=n=>String(n||"Player").replace(/\s+/g," ").trim().slice(0,14)||"Player";
+function player(id,name){let p=H.players.get(id);if(!p){p={id,name:cleanName(name),online:true,prog:null};H.players.set(id,p)}else if(name)p.name=cleanName(name);return p}
+const net=ladderConnect(code,{id:"host-"+ladderId(),role:"host"},{
+  status:s=>{const c=$("conn");if(s==="SUBSCRIBED"){c.textContent="Live";c.className="chip live";send()}else if(s==="OFFLINE"){c.textContent="Offline: check internet";c.className="chip warn"}else{c.textContent="Reconnecting…";c.className="chip warn"}},
+  presence:list=>{
+    const online=new Set();
+    list.filter(p=>p.role==="player"&&p.id).forEach(p=>{online.add(p.id);player(p.id,p.name).online=true});
+    for(const [id,p] of H.players){if(!online.has(id)){p.online=false;if(H.phase==="lobby")H.players.delete(id)}}
+    render();checkEnd();
+  },
+  msg:(ev,m)=>{
+    if(ev==="hello"){if(m.id)player(m.id,m.name);send();render();return}
+    if(ev==="cmd"){
+      if(m.action==="start"&&(H.phase==="lobby"||H.phase==="results")){if(LV[m.level]){H.level=m.level;SS("lizLadder.raceLevel",H.level)}startRace()}
+      else if(m.action==="end"&&H.phase==="race")endRace();
+      else if(m.action==="level"&&LV[m.level]&&H.phase!=="race"&&H.phase!=="countdown"){H.level=m.level;SS("lizLadder.raceLevel",H.level);send();render()}
+      return;
+    }
+    if(ev==="progress"&&m.id){
+      const p=player(m.id,m.name);p.online=true;
+      if(m.round!==H.round||H.phase!=="race")return;
+      const was=p.prog&&p.prog.done;
+      p.prog={solved:+m.solved||0,total:+m.total||0,done:!!m.done,gaveUp:!!m.gaveUp&&!m.done,ms:+m.ms||0,hint:!!m.hint};
+      if(p.prog.done&&!was&&!H.winner){H.winner={id:p.id,name:p.name,ms:p.prog.ms};send()}
+      render();checkEnd();
+    }
+  }
+});
+function racers(){return [...H.players.values()].filter(p=>p.prog||p.online)}
+function checkEnd(){if(H.phase!=="race")return;const r=racers();if(r.length&&r.every(p=>p.prog&&(p.prog.done||p.prog.gaveUp)))setTimeout(endRace,1500)}
+function send(){if(!net)return;net.send("state",{phase:H.phase,round:H.round,level:H.level,puzzle:H.puzzle,left:H.phase==="countdown"?Math.max(0,H.goAt-Date.now()):0,winner:H.winner?H.winner.name:null,climbing:H.phase==="race"?racers().filter(p=>!(p.prog&&(p.prog.done||p.prog.gaveUp))).length:0,results:H.phase==="results"?H.results:null})}
+setInterval(send,2000);
+
+function startRace(){
+  if(H.phase==="countdown"||H.phase==="race")return;
+  if(![...H.players.values()].some(p=>p.online))return;
+  H.round++;H.puzzle=randomPuzzle(H.level,H.used);H.used.push(H.puzzle.join(" "));
+  for(const [id,p] of H.players){if(!p.online)H.players.delete(id);else p.prog=null}
+  H.results=null;H.winner=null;H.phase="countdown";H.goAt=Date.now()+5000;send();render();
+  const ov=$("countOver");$("countWords").textContent=H.puzzle[0].toUpperCase()+"  →  "+H.puzzle[H.puzzle.length-1].toUpperCase();ov.classList.add("on");
+  const tick=()=>{const left=H.goAt-Date.now();
+    if(left>0){const n=String(Math.ceil(left/1000)),el=$("countNum");if(el.textContent!==n){el.textContent=n;el.style.animation="none";void el.offsetWidth;el.style.animation=""}setTimeout(tick,100)}
+    else{$("countNum").textContent="GO!";H.phase="race";send();render();setTimeout(()=>ov.classList.remove("on"),700)}};
+  tick();
+}
+function endRace(){
+  if(H.phase!=="race")return;
+  const total=H.puzzle.length-2;
+  const arr=racers().map(p=>({id:p.id,name:p.name,solved:p.prog?p.prog.solved:0,total,done:!!(p.prog&&p.prog.done),gaveUp:!!(p.prog&&p.prog.gaveUp),ms:p.prog?p.prog.ms:0,hint:!!(p.prog&&p.prog.hint)}));
+  arr.sort((a,b)=>(b.done-a.done)||(a.done?a.ms-b.ms:(b.solved-a.solved)||(a.gaveUp-b.gaveUp)));
+  if(H.winner){const wi=arr.findIndex(r=>r.id===H.winner.id);if(wi>0)arr.unshift(arr.splice(wi,1)[0])}
+  arr.forEach((r,i)=>{r.rank=i+1;const R=recOf(r.name);R.name=r.name;R.races++;if(r.done){R.solves++;if(!R.best||r.ms<R.best)R.best=r.ms}if(r.gaveUp)R.gaveUp++;if(H.winner&&r.id===H.winner.id)R.wins++;r.wins=R.wins;r.races=R.races});
+  SS("lizLadder.records",H.rec);
+  H.results=arr;H.phase="results";send();render();
+}
+
+function render(){
+  $("seg").querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.l===H.level);b.disabled=H.phase==="countdown"||H.phase==="race"});
+  const online=[...H.players.values()].filter(p=>p.online).length;
+  const racing=H.phase==="race"||H.phase==="countdown";
+  $("startBtn").textContent=H.phase==="results"?"Start next race":"Start race";
+  $("startBtn").disabled=racing||!online;$("endBtn").hidden=H.phase!=="race";
+  const recs=Object.values(H.rec).sort((a,b)=>b.wins-a.wins||b.solves-a.solves||a.name.localeCompare(b.name));
+  $("rec").innerHTML=recs.length?`<tr><th>Player</th><th>Wins</th><th>Solved</th><th>Best</th></tr>`+recs.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.wins}</td><td>${r.solves}/${r.races}</td><td>${r.best?fmt(r.best):"–"}</td></tr>`).join(""):'<tr><td class="sub" style="border:0;font-weight:400">Records start after the first race.</td></tr>';
+  const lvl=LV[H.level];
+  if(H.phase==="lobby")$("banner").innerHTML=`<h2>${online?`${online} player${online>1?"s":""} ready`:"Waiting for players"}</h2><span class="chip">${lvl} race · anyone can press Start</span>`;
+  else{
+    const a=H.puzzle[0],b=H.puzzle[H.puzzle.length-1],tiles=w=>`<span class="mini">${[...w].map(c=>`<span>${esc(c)}</span>`).join("")}</span>`;
+    let html=`<div class="words">${tiles(a)}<span class="arrow">→</span>${tiles(b)}<span class="chip">${H.puzzle.length-2} rungs · ${lvl}</span></div>${H.phase==="results"?`<h2>Results</h2>`:`<div class="clock" id="clock">${H.phase==="race"?fmt(Date.now()-H.goAt):"0:00"}</div>`}`;
+    if(H.phase==="race"&&H.winner)html+=`<div class="winbar">${esc(H.winner.name)} wins in ${fmt(H.winner.ms)}! Everyone else, keep climbing.</div>`;
+    if(H.phase==="results"){const w=H.results.find(r=>r.rank===1&&r.done);html+=`<div class="winbar">${w?`${esc(w.name)} wins!`:"Nobody made it this time."} Anyone can start the next race from their phone.</div><div class="answer" style="flex-basis:100%">Our route: ${H.puzzle.map(w=>`<b>${esc(w)}</b>`).join("→")}</div>`}
+    $("banner").innerHTML=html;
+  }
+  let list;
+  if(H.phase==="results")list=H.results.map(r=>({...r,online:H.players.get(r.id)?.online!==false}));
+  else list=[...H.players.values()].map(p=>({id:p.id,name:p.name,online:p.online,solved:p.prog?p.prog.solved:0,total:H.puzzle?H.puzzle.length-2:0,done:!!(p.prog&&p.prog.done),gaveUp:!!(p.prog&&p.prog.gaveUp),ms:p.prog?p.prog.ms:0,hint:!!(p.prog&&p.prog.hint)}));
+  if(H.phase==="race"){list.filter(x=>x.done).sort((a,b)=>a.ms-b.ms).forEach((x,i)=>x.rank=i+1);list.sort((a,b)=>(b.done-a.done)||(a.done?a.ms-b.ms:(a.gaveUp-b.gaveUp)||(b.solved-a.solved)))}
+  if(!list.length){$("grid").innerHTML=`<div class="empty" style="grid-column:1/-1">Scan the QR code with your phone camera to join.<br>Each player's box appears here.</div>`;return}
+  $("grid").innerHTML=list.map(p=>{
+    const segs=H.phase==="lobby"?"":`<div class="segs">${Array.from({length:p.total},(_,i)=>`<i class="${i<p.solved?"on":""}"></i>`).join("")}</div>`;
+    let st;const R=H.rec[keyOf(p.name)];
+    if(H.phase==="lobby")st=`<span>${p.online?"Ready":"Away"}</span><b>${R?`${R.wins} win${R.wins===1?"":"s"}`:"New player"}</b>`;
+    else if(H.phase==="countdown")st=`<span>On your marks…</span>`;
+    else if(p.done)st=`<span>Finished${p.hint?" · used hint":""}</span><b>${fmt(p.ms)}</b>`;
+    else if(p.gaveUp)st=`<span>Gave up</span><b>Out</b>`;
+    else st=`<span>${p.hint?"Used hint":"No hints"}</span><b>${H.phase==="results"?"Didn't finish":p.online?"Climbing":"Away"}</b>`;
+    const big=H.phase==="lobby"||H.phase==="countdown"?"":`<div class="big">${p.solved}/${p.total}<small>rungs solved</small></div>`;
+    const rank=p.rank&&(p.done||H.phase==="results")?`<span class="rank r${p.rank}">${p.rank}</span>`:"";
+    return `<div class="pbox${p.done?" done":""}${p.gaveUp?" gave":""}${p.online?"":" off"}"><div class="top"><span class="nm">${esc(p.name)}</span>${rank}</div>${big}${segs}<div class="st">${st}</div></div>`;
+  }).join("");
+}
+setInterval(()=>{const c=$("clock");if(c&&H.phase==="race")c.textContent=fmt(Date.now()-H.goAt)},250);
+
+$("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;H.level=b.dataset.l;SS("lizLadder.raceLevel",H.level);send();render()});
+$("startBtn").onclick=startRace;
+let endArm=0;$("endBtn").onclick=()=>{if(!endArm){endArm=1;$("endBtn").textContent="Tap again to end";setTimeout(()=>{endArm=0;$("endBtn").textContent="End race now"},3000);return}endArm=0;$("endBtn").textContent="End race now";endRace()};
+let recArm=0;$("resetRec").onclick=()=>{if(!recArm){recArm=1;$("resetRec").textContent="Tap again to erase all player records";setTimeout(()=>{recArm=0;$("resetRec").textContent="Reset records"},3000);return}H.rec={};SS("lizLadder.records",H.rec);recArm=0;$("resetRec").textContent="Reset records";render()};
+$("fsBtn").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+render();
+}
+</script>
+</body>
+</html>

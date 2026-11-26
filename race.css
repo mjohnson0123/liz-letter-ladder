@@ -1,0 +1,45 @@
+/* Shared look for the race screens: bright white, near-black ink, sunflower gold, fresh green. */
+:root{--bg:#ffffff;--soft:#f3f4f6;--line:#e2e4e9;--ink:#121417;--mute:#5d6470;--gold:#ffc53d;--gold2:#f0a81c;--green:#3fa565;--blue:#3b82f6;--bad:#d93445;--rail:#d9dce2;--t:56px;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{background:#fff}
+body{margin:0;color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip;background:linear-gradient(180deg,#fff7e3 0,#fff 240px);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:42px;height:42px;flex:none}
+.brand h1{font:800 clamp(24px,2.8vw,40px)/1.05 "Libre Franklin",system-ui,sans-serif;margin:0;letter-spacing:-.02em}
+.brand h1 i{font-style:normal;color:var(--gold2)}
+.sub{color:var(--mute);margin:2px 0 0}
+.chip{display:inline-block;background:var(--soft);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600;color:var(--mute);white-space:nowrap}
+.chip.live{background:#e5f5ea;color:#1f7a42}.chip.warn{background:#fdecee;color:var(--bad)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.05)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;min-height:48px;font-weight:600}
+.btn:hover:not(:disabled){background:var(--soft)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.main{background:var(--ink);color:#fff;border:0;font-weight:700;font-size:17px}
+.btn.main:hover:not(:disabled){background:#2c3038}
+.btn.gold{background:var(--gold);border-color:var(--gold2);color:#2b1d00;font-weight:700}
+.btn.gold:hover:not(:disabled){background:#ffd25e}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--soft);padding:4px;border-radius:12px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:8px 4px;min-height:52px;line-height:1.15;font-weight:700}
+.seg button small{display:block;color:var(--mute);font-size:13px;font-weight:500}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.15)}
+/* ladder */
+.ladder{position:relative;padding:calc(var(--t)*.25) calc(var(--t)*.7);display:flex;flex-direction:column;gap:calc(var(--t)*.18)}
+.ladder::before,.ladder::after{content:"";position:absolute;top:0;bottom:0;width:calc(var(--t)*.13);border-radius:99px;background:var(--rail)}
+.ladder::before{left:calc(var(--t)*.26)}.ladder::after{right:calc(var(--t)*.26)}
+.rung{position:relative;display:flex;gap:calc(var(--t)*.1);justify-content:center}
+.rung::before{content:"";position:absolute;z-index:0;left:calc(var(--t)*-.48);right:calc(var(--t)*-.48);top:50%;height:calc(var(--t)*.1);margin-top:calc(var(--t)*-.05);border-radius:99px;background:var(--rail)}
+.tile{position:relative;z-index:1;width:var(--t);height:var(--t);display:grid;place-items:center;border-radius:calc(var(--t)*.12);background:#fff;color:var(--ink);font:800 calc(var(--t)*.54)/1 "Libre Franklin",system-ui,sans-serif;text-transform:uppercase;border:2px solid #c9cdd4}
+.tile.empty{border-color:var(--line)}
+.fixed .tile{background:var(--gold);border-color:var(--gold2);color:#2b1d00}
+.ok .tile{background:var(--green);border-color:var(--green);color:#fff;animation:flip .45s ease both}
+.reveal .tile{background:var(--blue);border-color:var(--blue);color:#fff}
+.active .tile{border-color:#8b929c}
+.active .tile.cur{border-color:var(--ink);box-shadow:0 0 0 3px rgba(18,20,23,.12)}
+.shake{animation:shake .4s}
+@keyframes flip{0%{transform:rotateX(90deg)}100%{transform:none}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}30%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+.count{font:800 clamp(120px,24vw,300px)/1 "Libre Franklin",system-ui,sans-serif;color:var(--ink);animation:pop .9s ease both}
+@media(prefers-reduced-motion:reduce){.ok .tile,.shake,.count{animation:none}}

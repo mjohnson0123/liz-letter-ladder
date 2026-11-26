@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Join the race · Liz's Letter Ladder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="race.css">
+<style>
+html,body{height:100%}
+body{overscroll-behavior:none}
+.screen{min-height:100dvh;display:none;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom))}
+.screen.on{display:flex}
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:440px;width:100%;margin:0 auto}
+.center h2{font:800 30px/1.1 "Libre Franklin",sans-serif;margin:0;letter-spacing:-.01em}
+.center p{color:var(--mute);margin:0;font-size:17px}
+label{font-weight:700;font-size:15px}
+.field{font:inherit;font-size:20px;font-weight:600;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;min-height:56px;color:var(--ink);background:#fff}
+.field:focus{border-color:var(--ink);outline:none}
+.big{min-height:58px;font-size:19px;width:100%}
+.err{color:var(--bad);font-weight:600;min-height:24px}
+.roomchip{align-self:flex-start}
+.wait-art{display:flex;gap:8px}
+.wait-art span{width:54px;height:54px;border-radius:9px;display:grid;place-items:center;font:800 28px/1 "Libre Franklin",sans-serif;background:var(--gold);border:2px solid var(--gold2);color:#2b1d00;animation:bob 1.6s ease-in-out infinite}
+.wait-art span:nth-child(2){animation-delay:.15s}.wait-art span:nth-child(3){animation-delay:.3s}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.wait-art span{animation:none}}
+/* race */
+#race{padding:max(10px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom));height:100dvh;min-height:0}
+.bar{display:flex;align-items:center;gap:8px}
+.bar .nm{font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.timer{font:800 22px/1 "Libre Franklin",sans-serif;font-variant-numeric:tabular-nums}
+.hint{min-height:40px;padding:6px 12px;font-size:14px;border-radius:999px}
+.prog{display:flex;gap:4px;height:8px;margin:8px 0 0}
+.prog i{flex:1;border-radius:4px;background:var(--soft)}.prog i.on{background:var(--green)}
+.lwrap{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
+.msg{min-height:24px;text-align:center;font-weight:600;color:var(--mute);font-size:15px;margin:4px 0}
+.msg.err{color:var(--bad)}.msg.good{color:var(--green)}
+.kb{display:grid;gap:6px;user-select:none;-webkit-user-select:none}
+.kb .row{display:flex;gap:5px;justify-content:center}
+.kb button{flex:1;max-width:44px;height:52px;border:0;border-radius:8px;background:#e8eaee;font-weight:700;font-size:19px;text-transform:uppercase;padding:0;touch-action:manipulation}
+.kb button:active{background:#cfd3da}
+.kb button.wide{max-width:72px;flex:1.6;font-size:14px}
+.kb button.enter{background:var(--ink);color:#fff}
+.done{position:absolute;inset:0;background:rgba(255,255,255,.95);display:none;place-items:center;text-align:center;padding:20px;z-index:5}
+.done.on{display:grid}
+.done h2{font:800 34px/1.1 "Libre Franklin",sans-serif;margin:0 0 8px}
+.done p{color:var(--mute);font-size:18px;margin:0}
+.done .big-t{font:800 56px/1 "Libre Franklin",sans-serif;margin:12px 0;font-variant-numeric:tabular-nums}
+.startbox{display:grid;gap:10px;margin-top:6px}
+.route{font-weight:700;color:var(--ink)!important;text-transform:uppercase;letter-spacing:.03em;font-size:16px!important}
+.over{position:fixed;inset:0;background:#fff;display:none;place-items:center;z-index:20;text-align:center}
+.over.on{display:grid}
+.over p{font:700 22px/1.2 "Libre Franklin",sans-serif;color:var(--mute);margin:0}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="joinScr">
+  <div class="center">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="11" fill="#121417"/><rect x="11" y="8" width="3" height="30" rx="1.5" fill="#ffc53d"/><rect x="32" y="8" width="3" height="30" rx="1.5" fill="#ffc53d"/><rect x="11" y="14" width="24" height="3" rx="1.5" fill="#ffc53d"/><rect x="11" y="29" width="24" height="3" rx="1.5" fill="#ffc53d"/><rect x="16" y="18" width="14" height="10" rx="2.5" fill="#fff"/><text x="23" y="26.3" text-anchor="middle" font-family="Libre Franklin,Arial,sans-serif" font-weight="800" font-size="8.5" fill="#121417">LIZ</text></svg>
+      <h1>Liz's Letter <i>Ladder</i></h1>
+    </div>
+    <h2>Join the race</h2>
+    <form id="joinForm" style="display:grid;gap:12px">
+      <div id="codeRow" hidden style="display:grid;gap:6px"><label for="codeIn">Room code from the TV</label><input class="field" id="codeIn" maxlength="4" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.15em"></div>
+      <label for="nameIn">Your name</label>
+      <input class="field" id="nameIn" maxlength="14" autocomplete="nickname" placeholder="e.g. Liz">
+      <div class="err" id="joinErr"></div>
+      <button class="btn main big" type="submit">Join</button>
+    </form>
+  </div>
+</section>
+
+<section class="screen" id="waitScr">
+  <div class="center">
+    <span class="chip roomchip" id="waitChip">Connecting…</span>
+    <div class="wait-art" aria-hidden="true"><span>L</span><span>I</span><span>Z</span></div>
+    <h2 id="waitTitle">You're in!</h2>
+    <p id="waitText">Watch the TV. The race starts when the host presses Start.</p>
+    <div class="startbox" id="startBox">
+      <div class="seg lvl"><button data-l="easy">Easy<small>3 letters</small></button><button data-l="medium">Medium<small>4 letters</small></button><button data-l="hard">Hard<small>5 letters</small></button></div>
+      <button class="btn gold big startBtn">Start race for everyone</button>
+    </div>
+    <p style="font-size:15px">Anyone can start. One hint per race. Change one letter per rung, top to bottom. First to the bottom wins.</p>
+  </div>
+</section>
+
+<section class="screen" id="race" style="position:relative">
+  <div class="bar"><span class="nm" id="rName"></span><button class="btn hint" id="giveBtn">Give up</button><button class="btn hint" id="hintBtn">Hint</button><span class="timer" id="timer">0:00</span></div>
+  <div class="prog" id="prog"></div>
+  <div class="lwrap" id="lwrap"><div class="ladder" id="ladder"></div></div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="kb" id="kb"></div>
+  <div class="done" id="doneOv"><div style="width:100%;max-width:400px;display:grid;gap:10px">
+    <h2 id="doneTitle">Finished!</h2><div class="big-t" id="doneTime"></div><p id="doneText">Watch the TV for results.</p>
+    <p class="route" id="doneRoute"></p>
+    <button class="btn big" id="endAllBtn" hidden>End race for everyone</button>
+    <div id="nextBox" hidden style="display:grid;gap:10px">
+      <div class="seg lvl"><button data-l="easy">Easy<small>3 letters</small></button><button data-l="medium">Medium<small>4 letters</small></button><button data-l="hard">Hard<small>5 letters</small></button></div>
+      <button class="btn gold big startBtn">Start next race</button>
+    </div>
+  </div></div>
+</section>
+
+<div class="over" id="countOver"><div><p id="countWords"></p><div class="count" id="countNum">5</div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="words.js"></script>
+<script src="net.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const show=id=>document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const ord=n=>n+((n%100>10&&n%100<14)?"th":({1:"st",2:"nd",3:"rd"}[n%10]||"th"));
+const me={id:ladderId(),name:""};
+let code=(new URLSearchParams(location.search).get("r")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);
+let net=null,lastHost=0,G=null,myRound=0,hostPhase="lobby",hostLevel="medium",winner=null,climbing=0,lastResults=null;
+try{me.name=localStorage.getItem("lizLadder.name")||""}catch(e){}
+$("nameIn").value=me.name;
+if(!code)$("codeRow").hidden=false;
+
+$("joinForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const n=$("nameIn").value.trim().slice(0,14);
+  if(!code){const c=$("codeIn").value.toUpperCase().replace(/[^A-Z]/g,"");if(c.length!==4){$("joinErr").textContent="Enter the 4-letter code shown on the TV.";return}code=c}
+  if(!n){$("joinErr").textContent="Add your name so the TV can show it.";return}
+  me.name=n;try{localStorage.setItem("lizLadder.name",n)}catch(e){}
+  document.activeElement&&document.activeElement.blur();
+  $("rName").textContent=n;$("waitTitle").textContent=`You're in, ${n}!`;$("waitText").textContent="Watch the TV. When everyone has joined, anyone can start.";
+  show("waitScr");connect();
+});
+
+function connect(){
+  net=ladderConnect(code,{id:me.id,name:me.name,role:"player"},{
+    status:s=>{if(s==="SUBSCRIBED"){net&&net.send("hello",{id:me.id,name:me.name});setChip()}else if(s==="OFFLINE"){$("waitChip").textContent="Can't connect. Check your internet.";$("waitChip").className="chip roomchip warn"}},
+    msg:(ev,m)=>{if(ev==="state")onState(m)}
+  });
+  if(net)setTimeout(()=>net.send("hello",{id:me.id,name:me.name}),800);
+}
+function setChip(){
+  const ok=Date.now()-lastHost<7000,c=$("waitChip");
+  c.textContent=ok?`Room ${code} · connected`:`Room ${code} · waiting for the TV…`;
+  c.className="chip roomchip "+(ok?"live":"");
+}
+setInterval(setChip,2000);
+
+function onState(m){
+  lastHost=Date.now();hostPhase=m.phase;setChip();
+  if(m.level&&m.level!==hostLevel){hostLevel=m.level;paintLevels()}
+  const r=+m.round||0;
+  if(m.phase==="race"&&r===myRound&&G){
+    if(m.winner&&m.winner!==winner){winner=m.winner;if(G.status==="play"&&winner!==me.name)setMsg(`${winner} won! Keep climbing.`,"good")}
+    climbing=+m.climbing||0;if(G.status!=="play")paintDone();
+  }
+  if((m.phase==="countdown"||m.phase==="race")&&Array.isArray(m.puzzle)&&r>myRound){
+    myRound=r;startRound(m.puzzle,m.phase==="countdown"?Math.min(5000,+m.left||0):0);return;
+  }
+  if(m.phase==="results"){if(r===myRound&&G){lastResults=m.results||[];if(G.status==="play"||G.status==="count"){G.status="over";G.active=-1;render()}paintDone()}else if(!G)show("waitScr");return}
+  if(m.phase==="lobby"&&(!G||G.status!=="play")){G=null;show("waitScr")}
+}
+function paintLevels(){document.querySelectorAll(".lvl button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===hostLevel))}
+function startCmd(){if(!net)return;net.send("cmd",{action:"start",level:hostLevel,id:me.id});document.querySelectorAll(".startBtn").forEach(b=>{b.disabled=true;setTimeout(()=>b.disabled=false,3000)})}
+
+/* ----- the race ladder ----- */
+function startRound(sol,delay){
+  winner=null;climbing=0;lastResults=null;
+  G={sol,n:sol[0].length,rows:sol.map((w,i)=>i===0||i===sol.length-1?{k:"fixed",w}:{k:"user",w:"",ok:false}),active:1,hint:false,status:"count",goAt:Date.now()+delay,ms:0};
+  $("doneOv").classList.remove("on");setMsg("");show("race");buildKb();render();
+  if(delay>0){
+    const ov=$("countOver");$("countWords").textContent=sol[0].toUpperCase()+"  →  "+sol[sol.length-1].toUpperCase();ov.classList.add("on");
+    const tick=()=>{if(!G||G.sol!==sol)return;const left=G.goAt-Date.now();
+      if(left>0){const n=String(Math.ceil(left/1000)),el=$("countNum");if(el.textContent!==n){el.textContent=n;el.style.animation="none";void el.offsetWidth;el.style.animation=""}setTimeout(tick,100)}
+      else{$("countNum").textContent="GO!";go();setTimeout(()=>ov.classList.remove("on"),500)}};
+    tick();
+  }else go();
+}
+function go(){if(!G)return;G.status="play";G.goAt=Date.now();render();sendProg()}
+const isFixed=r=>r.k==="fixed"||r.k==="reveal";
+const done=r=>isFixed(r)||r.ok;
+const firstOpen=()=>G.rows.findIndex(r=>r.k==="user"&&!r.ok);
+const canEdit=i=>G&&G.status==="play"&&G.rows[i]&&G.rows[i].k==="user"&&done(G.rows[i-1]);
+const solvedCount=()=>G.rows.slice(1,-1).filter(done).length;
+function setMsg(t,c){const m=$("msg");m.textContent=t;m.className="msg"+(c?" "+c:"")}
+
+function sizeTiles(){
+  if(!G)return;const w=$("lwrap"),rows=G.rows.length;
+  const t=Math.floor(Math.max(30,Math.min(64,(w.clientHeight-10)/(rows*1.18+.5),(w.clientWidth-8)/(G.n*1.1+1.5))));
+  document.documentElement.style.setProperty("--t",t+"px");
+}
+function render(){
+  if(!G)return;const n=G.n,total=G.rows.length-2,s=solvedCount();
+  $("prog").innerHTML=Array.from({length:total},(_,i)=>`<i class="${i<s?"on":""}"></i>`).join("");
+  $("hintBtn").disabled=G.hint||G.status!=="play";$("hintBtn").textContent=G.hint?"Hint used":"Hint";
+  $("giveBtn").disabled=G.status!=="play";
+  $("ladder").innerHTML=G.rows.map((r,i)=>{const act=i===G.active&&G.status==="play";
+    let t="";for(let j=0;j<n;j++){const ch=r.w[j]||"";t+=`<div class="tile${ch?"":" empty"}${act&&j===r.w.length?" cur":""}">${esc(ch)}</div>`}
+    return `<div class="rung ${r.k==="fixed"?"fixed":""} ${r.k==="reveal"?"reveal":""} ${r.ok?"ok":""} ${act?"active":""}" data-i="${i}">${t}</div>`}).join("");
+  sizeTiles();
+}
+function buildKb(){
+  const rows=["qwertyuiop","asdfghjkl","+zxcvbnm-"];
+  $("kb").innerHTML=rows.map(r=>`<div class="row">${[...r].map(c=>c==="+"?`<button class="wide enter" data-k="enter">Enter</button>`:c==="-"?`<button class="wide" data-k="back" aria-label="Delete">⌫</button>`:`<button data-k="${c}">${c}</button>`).join("")}</div>`).join("");
+}
+function type(str){if(!canEdit(G.active))return;const r=G.rows[G.active];r.w=str.slice(0,G.n);r.ok=false;render()}
+function key(k){
+  if(!G||G.status!=="play")return;const r=G.rows[G.active];
+  if(k==="enter")return submit();
+  if(!r||!canEdit(G.active))return;
+  if(k==="back")type(r.w.slice(0,-1));else if(/^[a-z]$/.test(k))type(r.w+k);
+}
+function shake(){const el=$("ladder").querySelector(`[data-i="${G.active}"]`);if(el){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}}
+function check(i){
+  const r=G.rows[i],w=r.w,U=w.toUpperCase(),prev=G.rows[i-1].w,next=G.rows[i+1];
+  if(w.length<G.n)return `Each rung needs ${G.n} letters.`;
+  if(!DICT[G.n].has(w))return `${U} isn't in our dictionary.`;
+  if(G.rows.some((x,j)=>j!==i&&x.w===w))return `${U} is already on the ladder.`;
+  if(!diff1(prev,w))return `Change one letter from ${prev.toUpperCase()}.`;
+  if(next&&isFixed(next)&&!diff1(w,next.w))return `${U} must also connect to ${next.w.toUpperCase()}.`;
+  return null;
+}
+function recheck(){for(let j=1;j<G.rows.length-1;j++){const r=G.rows[j];if(r.k==="user"&&r.ok&&(!done(G.rows[j-1])||!diff1(G.rows[j-1].w,r.w)))r.ok=false}}
+function submit(){
+  if(!canEdit(G.active))return;const i=G.active,err=check(i);
+  if(err){setMsg(err,"err");shake();try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}return}
+  G.rows[i].ok=true;recheck();next(`${G.rows[i].w.toUpperCase()} works!`);
+}
+function next(msg){const f=firstOpen();if(f<0)return finish();G.active=f;setMsg(msg,"good");render();sendProg()}
+function hint(){
+  if(!G||G.hint||G.status!=="play")return;
+  const k=firstOpen();if(k<0)return;const prev=G.rows[k-1].w;let m=k+1;while(!isFixed(G.rows[m]))m++;
+  const need=m-k,dist=distFrom(G.rows[m].w,need),used=new Set(G.rows.map(r=>r.w));
+  const ok=c=>!used.has(c)&&diff1(prev,c)&&dist.get(c)===need;
+  let w=ok(G.sol[k])?G.sol[k]:nbrs(prev).find(ok);
+  G.hint=true;
+  if(!w){G.rows.forEach((r,i)=>{if(r.k==="user")G.rows[i]={k:"user",w:"",ok:false}});G.rows[1]={k:"reveal",w:G.sol[1]};next("That route was a dead end. Ladder reset with a word filled in.");return}
+  G.rows[k]={k:"reveal",w};recheck();next(`Hint: ${w.toUpperCase()}`);
+}
+function finish(){
+  G.status="done";G.ms=Date.now()-G.goAt;G.active=-1;render();sendProg();paintDone();
+}
+let giveArm=0;
+function giveUp(){
+  if(!G||G.status!=="play")return;
+  if(!giveArm){giveArm=1;$("giveBtn").textContent="Sure?";setTimeout(()=>{giveArm=0;if(G&&G.status==="play")$("giveBtn").textContent="Give up"},3000);return}
+  giveArm=0;$("giveBtn").textContent="Give up";G.status="gaveUp";G.active=-1;render();sendProg();paintDone();
+}
+function paintDone(){
+  if(!G||G.status==="play"||G.status==="count")return;
+  $("doneOv").classList.add("on");
+  const res=lastResults;
+  $("nextBox").hidden=!res;$("endAllBtn").hidden=!!res||hostPhase!=="race"||climbing<1;
+  $("doneRoute").textContent=G.status==="gaveUp"||res?"Route: "+G.sol.join(" → "):"";
+  if(res){
+    const mine=res.find(r=>r.id===me.id);
+    if(!mine){$("doneTitle").textContent="Race over";$("doneTime").textContent="";$("doneText").textContent="";return}
+    $("doneTitle").textContent=mine.rank===1&&mine.done?"You won!":mine.done?`${ord(mine.rank)} place`:mine.gaveUp?"Better luck next time":"Time's up";
+    $("doneTime").textContent=mine.done?fmt(mine.ms):`${mine.solved}/${mine.total}`;
+    $("doneText").textContent=`${ord(mine.rank)} of ${res.length}. Your record: ${mine.wins} win${mine.wins===1?"":"s"} in ${mine.races} race${mine.races===1?"":"s"}.`;
+    return;
+  }
+  const others=climbing>0?` ${climbing} still climbing.`:"";
+  if(G.status==="done"){
+    $("doneTitle").textContent=winner===me.name?"You won!":"Finished!";$("doneTime").textContent=fmt(G.ms);
+    $("doneText").textContent=(winner&&winner!==me.name?`${winner} got there first.`:"")+others+" Results show when everyone's done.";
+  }else{
+    $("doneTitle").textContent="You gave up";$("doneTime").textContent=`${solvedCount()}/${G.rows.length-2}`;
+    $("doneText").textContent=(winner?`${winner} won.`:"")+others+" Results show when everyone's done.";
+  }
+}
+function sendProg(){if(!net||!G||!myRound)return;net.send("progress",{id:me.id,name:me.name,round:myRound,solved:solvedCount(),total:G.rows.length-2,done:G.status==="done",gaveUp:G.status==="gaveUp",ms:G.status==="done"?G.ms:0,hint:G.hint})}
+setInterval(()=>{if(G&&["play","done","gaveUp"].includes(G.status)&&hostPhase!=="results")sendProg()},2000);
+setInterval(()=>{if(G&&G.status==="play")$("timer").textContent=fmt(Date.now()-G.goAt)},250);
+
+$("kb").addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();key(b.dataset.k)});
+$("kb").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const b=e.target.closest("button");if(b){e.preventDefault();key(b.dataset.k)}}});
+$("ladder").addEventListener("click",e=>{const r=e.target.closest(".rung");if(r&&canEdit(+r.dataset.i)){G.active=+r.dataset.i;render()}});
+$("hintBtn").onclick=hint;$("giveBtn").onclick=giveUp;
+document.querySelectorAll(".lvl").forEach(sg=>sg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;hostLevel=b.dataset.l;paintLevels();net&&net.send("cmd",{action:"level",level:hostLevel,id:me.id})}));
+document.querySelectorAll(".startBtn").forEach(b=>b.onclick=startCmd);
+let endArm=0;$("endAllBtn").onclick=()=>{if(!endArm){endArm=1;$("endAllBtn").textContent=`Tap again to stop ${climbing} climber${climbing===1?"":"s"}`;setTimeout(()=>{endArm=0;$("endAllBtn").textContent="End race for everyone"},3000);return}endArm=0;$("endAllBtn").textContent="End race for everyone";net&&net.send("cmd",{action:"end",id:me.id})};
+paintLevels();
+document.addEventListener("keydown",e=>{if(!G||e.target.tagName==="INPUT"||e.metaKey||e.ctrlKey)return;
+  if(e.key==="Enter"){e.preventDefault();key("enter")}else if(e.key==="Backspace"){e.preventDefault();key("back")}else if(/^[a-zA-Z]$/.test(e.key))key(e.key.toLowerCase())});
+const ro=new ResizeObserver(sizeTiles);ro.observe($("lwrap"));
+}
+</script>
+</body>
+</html>
